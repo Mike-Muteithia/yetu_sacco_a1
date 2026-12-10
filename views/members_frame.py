@@ -8,6 +8,7 @@ class MembersFrame(tk.Frame):
         super().__init__(parent)
         self.controller = controller
         self.selected_member_id = None
+        self.selected_member_label = ""
 
         # Top Header
         header_frame = tk.Frame(self, bg="#1f3a5f", padx=15, pady=10)
@@ -125,6 +126,7 @@ class MembersFrame(tk.Frame):
 
     def reset_form(self):
         self.selected_member_id = None
+        self.selected_member_label = ""
         self.member_no_entry.config(state="normal")
         self.member_no_entry.delete(0, tk.END)
         self.member_no_entry.insert(0, services.generate_next_member_no(self.controller.session))
@@ -163,6 +165,7 @@ class MembersFrame(tk.Frame):
             return
 
         self.selected_member_id = member.id
+        self.selected_member_label = f"{member.member_no} - {member.full_name}"
         self.member_no_entry.config(state="normal")
         self.member_no_entry.delete(0, tk.END)
         self.member_no_entry.insert(0, member.member_no)
@@ -229,7 +232,7 @@ class MembersFrame(tk.Frame):
             return
         confirm = messagebox.askyesno(
             "Confirm Removal",
-            "Are you sure you want to remove this member from active SACCO records?"
+            f"Are you sure you want to remove {self.selected_member_label} from active SACCO records?"
         )
         if not confirm:
             return

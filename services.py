@@ -134,15 +134,30 @@ def update_member(session, user_id, member_id, full_name, national_id, phone, em
 
 
 def remove_member(session, user_id, member_id):
-    """Deactivates a member if they have no outstanding approved loans."""
+    """Deactivates a member only if they have no active/pending loans and zero savings."""
     member = session.get(Member, member_id)
     if not member or not member.is_active:
         raise ValueError("Selected member not found.")
 
     if member.active_loans_total > 0:
         raise ValueError(
-            f"Cannot remove {member.full_name}: outstanding loan balance of "
-            f"KES {member.active_loans_total:,.2f} must be cleared first."
+            f"Cannot remove {member.member_no} ({member.full_name}): "
+            f"outstanding loan balance of KES {member.active_loans_total:,.2f} must be cleared first."
+        )
+
+    pending_loans = session.query(Loan).filter_by(
+        member_id=member.id, status="Pending"
+    ).count()
+    if pending_loans > 0:
+        raise ValueError(
+            f"Cannot remove {member.member_no} ({member.full_name}): "
+            f"{pending_loans} pending loan application(s) must be approved or rejected first."
+        )
+
+    if member.total_savings > 0:
+        raise ValueError(
+            f"Cannot remove {member.member_no} ({member.full_name}): "
+            f"available savings balance of KES {member.total_savings:,.2f} must be withdrawn first."
         )
 
     member.is_active = False
